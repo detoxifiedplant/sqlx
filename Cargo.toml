@@ -161,7 +161,9 @@ dotenvy = { version = "0.15.7", default-features = false }
 version = "1.12"
 
 [workspace.dependencies.tokio]
-version = "1"
+# 1.27 implements `AsSocket` for `TcpStream`, which `sqlx-core` needs to set socket options on
+# Windows.
+version = "1.27.0"
 features = ["time", "net", "sync", "fs", "io-util", "rt"]
 default-features = false
 

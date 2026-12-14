@@ -19,8 +19,8 @@ any = []
 json = ["serde", "serde_json"]
 
 # for conditional compilation
-_rt-async-std = ["async-std", "async-io"]
-_rt-tokio = ["tokio", "tokio-stream"]
+_rt-async-std = ["async-std", "async-io", "socket2"]
+_rt-tokio = ["tokio", "tokio-stream", "socket2"]
 _tls-native-tls = ["native-tls"]
 _tls-rustls-aws-lc-rs = ["_tls-rustls", "rustls/aws-lc-rs", "webpki-roots"]
 _tls-rustls-ring-webpki = ["_tls-rustls", "rustls/ring", "webpki-roots"]
@@ -84,9 +84,16 @@ indexmap = "2.0"
 event-listener = "5.2.0"
 hashbrown = "0.15.0"
 
+# Only used to apply TCP keepalive and `TCP_USER_TIMEOUT` to a connection's socket, so it is
+# pulled in by the runtime features and only for targets that have `setsockopt`. `tokio` 1.47 and
+# later already depend on socket2 0.6 through their `net` feature, so with a current `tokio` this
+# adds no crate to the graph.
+[target.'cfg(any(unix, windows))'.dependencies]
+socket2 = { version = "0.6", features = ["all"], optional = true }
+
 [dev-dependencies]
 sqlx = { workspace = true, features = ["postgres", "sqlite", "mysql", "migrate", "macros", "time", "uuid"] }
-tokio = { version = "1", features = ["rt"] }
+tokio = { version = "1.27.0", features = ["rt"] }
 
 [lints]
 workspace = true
